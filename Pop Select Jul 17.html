@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>易賞錢 Clicker 挑戰賽 (全港實時版)</title>
+    
+    <!-- 樣式隔離：所有 CSS 僅作用於 #pns-clicker-game-wrapper 內，避免與 PNS 官網樣式衝突 -->
+    <style>
+        #pns-clicker-game-wrapper {
+            font-family: 'Arial', 'Helvetica Neue', sans-serif;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90vh;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #pns-clicker-game-wrapper #register-screen {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 350px;
+            width: 95%;
+            box-sizing: border-box;
+        }
+
+        #pns-clicker-game-wrapper .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        #pns-clicker-game-wrapper .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #333333;
+            font-size: 14px;
+        }
+
+        #pns-clicker-game-wrapper .form-group input {
+            width: 100%;
+            padding: 12px 10px;
+            box-sizing: border-box;
+            border: 2px solid #dddddd;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #333333;
+            background-color: #ffffff;
+        }
+
+        #pns-clicker-game-wrapper .form-group input:focus {
+            border-color: #003399;
+            outline: none;
+        }
+
+        #pns-clicker-game-wrapper button.game-btn {
+            background-color: #ffc107;
+            color: #333333;
+            border: none;
+            padding: 14px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        #pns-clicker-game-wrapper button.game-btn:active {
+            transform: scale(0.96);
+        }
+
+        #pns-clicker-game-wrapper button.game-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* 遊戲畫面 */
+        #pns-clicker-game-wrapper #game-screen {
+            display: none;
+            text-align: center;
+            align-items: center;
+            flex-direction: column;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        #pns-clicker-game-wrapper #score-board {
+            font-size: 56px;
+            font-weight: bold;
+            color: #003399;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        #pns-clicker-game-wrapper .click-image {
+            width: 280px;
+            height: auto;
+            max-width: 90%;
+            cursor: pointer;
+            transition: transform 0.05s;
+            -webkit-tap-highlight-color: transparent; /* 消除手機點擊藍色陰影 */
+        }
+
+        #pns-clicker-game-wrapper .click-image:active {
+            transform: scale(0.94);
+        }
+
+        /* 個人專屬成績區 */
+        #pns-clicker-game-wrapper #my-status-card {
+            margin-top: 25px;
+            background: linear-gradient(135deg, #003399, #0055ff);
+            color: #ffffff;
+            padding: 18px;
+            border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(0, 51, 153, 0.25);
+            text-align: left;
+        }
+
+        #pns-clicker-game-wrapper #my-status-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+            padding-bottom: 6px;
+            color: #ffffff;
+        }
+
+        #pns-clicker-game-wrapper .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        #pns-clicker-game-wrapper .status-row:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 排行榜 */
+        #pns-clicker-game-wrapper #leaderboard {
+            margin-top: 20px;
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        #pns-clicker-game-wrapper #leaderboard h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: #003399;
+            font-size: 18px;
+            border-bottom: 2px solid #f0f8ff;
+            padding-bottom: 6px;
+        }
+
+        #pns-clicker-game-wrapper .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f2f2f2;
+            font-size: 14px;
+        }
+
+        #pns-clicker-game-wrapper .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂層外殼：確保所有樣式和代碼安全隔離，不污染 PNS 官網 -->
+    <div id="pns-clicker-game-wrapper">
+
+        <!-- 1. 玩家登記畫面 -->
+        <div id="register-screen">
+            <h2 style="color:#003399; margin-top:0; font-size: 22px;">全港 易賞錢 Clicker 賽</h2>
+            <div class="form-group">
+                <label for="username">名字/暱稱:</label>
+                <input type="text" id="username" placeholder="請輸入名字" required>
+            </div>
+            <div class="form-group">
+                <label for="mb-number">「易賞錢」號碼 (11位數字):</label>
+                <input type="text" id="mb-number" placeholder="500XXXXXXXX" maxlength="11" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">電話號碼:</label>
+                <input type="tel" id="phone" placeholder="請輸入電話號碼" maxlength="8" required>
+            </div>
+            <button class="game-btn" onclick="startGame()">開始挑戰</button>
+        </div>
+
+        <!-- 2. 點擊遊戲畫面 -->
+        <div id="game-screen">
+            <div id="score-board">0</div>
+            
+            <img id="pop-img" class="click-image" src="https://i.postimg.cc/pdr12tDM/119330-logo-chi-small.jpg" alt="click image" 
+                 onmousedown="imageDown(event)" onmouseup="imageUp(event)" 
+                 ontouchstart="imageDown(event)" ontouchend="imageUp(event)">
+            
+            <br><br>
+            <button id="submit-score-btn" class="game-btn" onclick="submitScoreToFirebase()">提交分數到全港排行榜</button>
+
+            <!-- 玩家個人專屬實時分數及排名區 -->
+            <div id="my-status-card">
+                <h3>👤 我的實時成績</h3>
+                <div class="status-row">
+                    <span>玩家暱稱:</span>
+                    <strong id="my-display-name">-</strong>
+                </div>
+                <div class="status-row">
+                    <span>我的累積總分:</span>
+                    <strong id="my-accumulated-score">0 分</strong>
+                </div>
+                <div class="status-row">
+                    <span>全港即時排名:</span>
+                    <strong id="my-global-rank" style="color: #ffc107;">計算中...</strong>
+                </div>
+            </div>
+
+            <!-- 3. 全港實時排行榜 -->
+            <div id="leaderboard">
+                <h3>全港得高分榜 (Top 10)</h3>
+                <div id="leaderboard-list">
+                    正在載入最新排行...
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 載入 Firebase SDK (採用更高相容性的 CDN 導入法) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, query, orderBy, limit, onSnapshot, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCJUunaD2sT97MzypJ3lFRbj4ZmlSBqtE8",
+            authDomain: "game-testing-d8b56.firebaseapp.com",
+            databaseURL: "https://game-testing-d8b56-default-rtdb.firebaseio.com",
+            projectId: "game-testing-d8b56",
+            storageBucket: "game-testing-d8b56.firebasestorage.app",
+            messagingSenderId: "170125159787",
+            appId: "1:170125159787:web:af595814e57bb62fb6302e",
+            measurementId: "G-776FY3G0KH"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.playerData = { name: "", mbNo: "", phone: "" };
+        window.score = 0;
+
+        const imgClosed = "https://i.postimg.cc/pdr12tDM/119330-logo-chi-small.jpg";
+        const imgOpen = "https://i.postimg.cc/wvK5SK2J/images-(1).png";
+
+        let clickSound = null;
+
+        // 開始遊戲：驗證資料並切換畫面
+        window.startGame = function() {
+            const nameInput = document.getElementById('username').value.trim();
+            const mbInput = document.getElementById('mb-number').value.trim();
+            const phoneInput = document.getElementById('phone').value.trim();
+
+            if (!nameInput || !mbInput || !phoneInput) {
+                alert("請填寫所有欄位！");
+                return;
+            }
+
+            const mbPattern = /^500\d{8}$/;
+            if (!mbPattern.test(mbInput)) {
+                alert("請輸入正確的 11 位「易賞錢」號碼（必須以 500 開頭）！");
+                return;
+            }
+
+            // 【優化】嘗試非同步載入音效，若被 PNS 官網的 CSP 阻擋，自動跳過，確保不卡死
+            try {
+                clickSound = new Audio("https://mp3tourl.com/audio/1784196057473-6c1e9089-49a0-4e79-b478-bb25fa0ce1ad.mp3");
+                clickSound.preload = "auto";
+            } catch (e) {
+                console.warn("[PNS Clicker] 音效加載被阻擋或失敗，將以無聲模式運行遊戲:", e);
+            }
+
+            window.playerData.name = nameInput;
+            window.playerData.mbNo = mbInput;
+            window.playerData.phone = phoneInput;
+
+            document.getElementById('my-display-name').innerText = nameInput;
+
+            document.getElementById('register-screen').style.display = 'none';
+            // 使用 flex 佈局確保手機版置中完美
+            document.getElementById('game-screen').style.display = 'flex'; 
+
+            fetchAndListenMyStatus();
+            listenToLeaderboard();
+        }
+
+        // 點擊動作
+        window.imageDown = function(e) {
+            if (e) {
+                // 僅在觸控/滑鼠行為時防止預設拖曳行為，但允許點擊
+                if (e.cancelable) e.preventDefault();
+            }
+            
+            // 安全播放音效
+            if (clickSound) {
+                try {
+                    clickSound.currentTime = 0;
+                    clickSound.play().catch(err => {
+                        // 捕獲瀏覽器 Autoplay Policy 阻擋
+                        console.log("Audio play blocked by browser autoplay policy.");
+                    });
+                } catch (audioErr) {
+                    console.log("Audio playback failed:", audioErr);
+                }
+            }
+
+            document.getElementById('pop-img').src = imgOpen;
+            window.score++;
+            document.getElementById('score-board').innerText = window.score;
+        }
+
+        window.imageUp = function(e) {
+            if (e) {
+                if (e.cancelable) e.preventDefault();
+            }
+            document.getElementById('pop-img').src = imgClosed;
+        }
+
+        // 實時監控「我」的總分與排名
+        async function fetchAndListenMyStatus() {
+            const playerDocId = window.playerData.mbNo;
+            const playerDocRef = doc(db, "scores", playerDocId);
+
+            onSnapshot(playerDocRef, async (docSnap) => {
+                let myScore = 0;
+                if (docSnap.exists()) {
+                    myScore = docSnap.data().score || 0;
+                }
+                
+                document.getElementById('my-accumulated-score').innerText = myScore + " 分";
+
+                if (myScore === 0) {
+                    document.getElementById('my-global-rank').innerText = "未上榜";
+                    return;
+                }
+
+                try {
+                    const scoresColl = collection(db, "scores");
+                    const q = query(scoresColl, where("score", ">", myScore));
+                    const snapshot = await getCountFromServer(q);
+                    
+                    const rank = snapshot.data().count + 1;
+                    document.getElementById('my-global-rank').innerText = `第 ${rank} 名`;
+                } catch (error) {
+                    console.error("計算排名失敗: ", error);
+                    document.getElementById('my-global-rank').innerText = "暫時無法計算";
+                }
+            });
+        }
+
+        // 將分數「累加」到該玩家的紀錄中
+        window.submitScoreToFirebase = async function() {
+            if (window.score === 0) {
+                alert("你未開始玩啊！");
+                return;
+            }
+
+            const playerDocId = window.playerData.mbNo;
+            const maskedMbNo = "***" + window.playerData.mbNo.substring(6); 
+
+            const submitBtn = document.getElementById('submit-score-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerText = "上傳並累積中...";
+
+            try {
+                const playerDocRef = doc(db, "scores", playerDocId);
+                const docSnap = await getDoc(playerDocRef);
+
+                let currentTotalScore = 0;
+
+                if (docSnap.exists()) {
+                    currentTotalScore = docSnap.data().score || 0;
+                }
+
+                const newTotalScore = currentTotalScore + window.score;
+
+                await setDoc(playerDocRef, {
+                    fullName: window.playerData.name, 
+                    fullMbNo: window.playerData.mbNo,
+                    phone: window.playerData.phone,
+                    mbLast5: maskedMbNo,
+                    score: newTotalScore,             
+                    updatedAt: new Date()
+                }, { merge: true });
+
+                alert(`提交成功！這次獲得: ${window.score} 分！您的個人累積總分已達到: ${newTotalScore} 分！`);
+                
+                window.score = 0;
+                document.getElementById('score-board').innerText = window.score;
+
+            } catch (error) {
+                console.error("累積提交失敗: ", error);
+                alert("上傳失敗，請再試一次！");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "提交分數到全港排行榜";
+            }
+        }
+
+        // 監聽 Firebase 排行榜
+        function listenToLeaderboard() {
+            const listContainer = document.getElementById('leaderboard-list');
+            const q = query(collection(db, "scores"), orderBy("score", "desc"), limit(10));
+
+            onSnapshot(q, (snapshot) => {
+                listContainer.innerHTML = "";
+                
+                if (snapshot.empty) {
+                    listContainer.innerHTML = "<div style='color:#999;'>暫無記錄，成為全港第一吧！</div>";
+                    return;
+                }
+
+                let index = 1;
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'leaderboard-item';
+                    itemDiv.innerHTML = `
+                        <span>第 ${index} 名 (會員: ${data.mbLast5})</span>
+                        <strong>${data.score} 次</strong>
+                    `;
+                    listContainer.appendChild(itemDiv);
+                    index++;
+                });
+            }, (error) => {
+                console.error("讀取排行榜失敗: ", error);
+                listContainer.innerHTML = "<div style='color:red;'>無法加載排行榜</div>";
+            });
+        }
+    </script>
+</body>
+</html>
